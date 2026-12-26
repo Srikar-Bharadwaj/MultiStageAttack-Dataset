@@ -1,7 +1,7 @@
 # Verified Publication Tables (Auto-Generated from `results_combined/`)
 
 > **Zero manual edits:** Every value below is read directly from the verified JSON outputs.
-> **No AI-generated claims:** Accurately describe all captures as real Burp Suite / live local testbed recordings and public benchmark CSIC 2010.
+> **Provenance:** All local captures are real Burp Suite / loopback testbed recordings alongside public benchmark CSIC 2010.
 
 ## Table 1: Combined Local Corpus vs. Archived Legacy MongoDB Export
 

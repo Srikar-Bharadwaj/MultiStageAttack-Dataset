@@ -1,0 +1,66 @@
+{
+  "dataset": "CSIC 2010 HTTP Dataset (msudol GitHub archive)",
+  "raw_parsed_counts": {
+    "normal_train": 36000,
+    "normal_test": 36000,
+    "anomalous_test": 25065
+  },
+  "deduplicated_total": 34415,
+  "train_size": 24090,
+  "test_size": 10325,
+  "test_positive_rate": 0.4664,
+  "models": {
+    "T1_request_only_LR": {
+      "n": 10325,
+      "accuracy": 0.7659,
+      "macro_f1": 0.7566,
+      "binary_f1": 0.7089,
+      "mcc": 0.5404,
+      "benign_fpr": 0.0987,
+      "roc_auc": 0.8149,
+      "pr_auc": 0.8366,
+      "recall_at_fpr_1pct": 0.3989,
+      "recall_at_fpr_5pct": 0.4209,
+      "recall_at_fpr_10pct": 0.6142
+    },
+    "T1_request_only_RF": {
+      "n": 10325,
+      "accuracy": 0.8205,
+      "macro_f1": 0.8129,
+      "binary_f1": 0.7753,
+      "mcc": 0.6581,
+      "benign_fpr": 0.0423,
+      "roc_auc": 0.8985,
+      "pr_auc": 0.9101,
+      "recall_at_fpr_1pct": 0.6134,
+      "recall_at_fpr_5pct": 0.6763,
+      "recall_at_fpr_10pct": 0.7234
+    },
+    "T1_request_only_XGB": {
+      "n": 10325,
+      "accuracy": 0.8261,
+      "macro_f1": 0.8187,
+      "binary_f1": 0.7823,
+      "mcc": 0.6697,
+      "benign_fpr": 0.0376,
+      "roc_auc": 0.9013,
+      "pr_auc": 0.9133,
+      "recall_at_fpr_1pct": 0.626,
+      "recall_at_fpr_5pct": 0.6825,
+      "recall_at_fpr_10pct": 0.7344
+    },
+    "T1_raw_text_TFIDF_LR": {
+      "n": 10325,
+      "accuracy": 0.9613,
+      "macro_f1": 0.9609,
+      "binary_f1": 0.957,
+      "mcc": 0.9238,
+      "benign_fpr": 0.0064,
+      "roc_auc": 0.9936,
+      "pr_auc": 0.9938,
+      "recall_at_fpr_1pct": 0.9417,
+      "recall_at_fpr_5pct": 0.9722,
+      "recall_at_fpr_10pct": 0.9855
+    }
+  }
+}

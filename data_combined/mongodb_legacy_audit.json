@@ -1,0 +1,177 @@
+{
+  "total_sessions": 500,
+  "total_requests": 11853,
+  "unique_requests": 59,
+  "global_reuse_ratio": 200.9,
+  "unique_requests_by_app": {
+    "juiceshop": 59
+  },
+  "benign_only_sessions": 36,
+  "benign_only_session_pct": 7.2,
+  "sessions_by_app": {
+    "juiceshop": 500
+  },
+  "sessions_by_tool": {
+    "mongodb_legacy": 500
+  },
+  "sessions_by_archetype": {
+    "mongodb_legacy_gen": 500
+  },
+  "sessions_by_auth_state": {
+    "mixed_auth_transition": 55,
+    "anon": 445
+  },
+  "session_length": {
+    "min": 5,
+    "median": 20.5,
+    "mean": 23.7,
+    "max": 63
+  },
+  "timestamps": {
+    "missing_requests": 11853,
+    "inter_arrival_p10_s": 0.0,
+    "inter_arrival_median_s": 0.0,
+    "inter_arrival_p95_s": 0.0,
+    "inter_arrival_max_s": 0.0
+  },
+  "header_shortcut_cramers_v": {
+    "has_auth_header": 0.2461,
+    "has_cookie": 0.0,
+    "has_x_user_email": 0.4526
+  },
+  "per_stage_summary": {
+    "NORMAL": {
+      "count": 7111,
+      "pct_of_corpus": 59.99,
+      "unique_requests": 38,
+      "reuse_ratio": 187.13,
+      "has_auth_pct": 0.0,
+      "has_cookie_pct": 0.0,
+      "has_x_user_email_pct": 0.0,
+      "sqli_sig_pct": 0.0,
+      "xss_sig_pct": 0.0,
+      "any_sig_pct": 0.0,
+      "sql_error_pct": 0.0,
+      "confirmed_exploit_pct": 0.0,
+      "status_classes": {
+        "4xx": 1621,
+        "2xx": 5490
+      },
+      "top_label_basis": [
+        [
+          "mongodb_legacy_normal",
+          7111
+        ]
+      ]
+    },
+    "RECON": {
+      "count": 1460,
+      "pct_of_corpus": 12.32,
+      "unique_requests": 5,
+      "reuse_ratio": 292.0,
+      "has_auth_pct": 6.85,
+      "has_cookie_pct": 0.0,
+      "has_x_user_email_pct": 0.0,
+      "sqli_sig_pct": 0.0,
+      "xss_sig_pct": 0.0,
+      "any_sig_pct": 0.0,
+      "sql_error_pct": 0.0,
+      "confirmed_exploit_pct": 0.0,
+      "status_classes": {
+        "2xx": 1460
+      },
+      "top_label_basis": [
+        [
+          "mongodb_legacy_endpoint_probe",
+          1460
+        ]
+      ]
+    },
+    "FUZZING": {
+      "count": 875,
+      "pct_of_corpus": 7.38,
+      "unique_requests": 5,
+      "reuse_ratio": 175.0,
+      "has_auth_pct": 0.0,
+      "has_cookie_pct": 0.0,
+      "has_x_user_email_pct": 0.0,
+      "sqli_sig_pct": 0.0,
+      "xss_sig_pct": 0.0,
+      "any_sig_pct": 0.0,
+      "sql_error_pct": 36.57,
+      "confirmed_exploit_pct": 0.0,
+      "status_classes": {
+        "5xx": 320,
+        "2xx": 555
+      },
+      "top_label_basis": [
+        [
+          "mongodb_legacy_heuristic_fuzz_probe",
+          555
+        ],
+        [
+          "mongodb_legacy_heuristic_fuzz_error_500",
+          320
+        ]
+      ]
+    },
+    "INJECTION": {
+      "count": 2407,
+      "pct_of_corpus": 20.31,
+      "unique_requests": 13,
+      "reuse_ratio": 185.15,
+      "has_auth_pct": 0.0,
+      "has_cookie_pct": 0.0,
+      "has_x_user_email_pct": 24.43,
+      "sqli_sig_pct": 59.95,
+      "xss_sig_pct": 46.9,
+      "any_sig_pct": 100.0,
+      "sql_error_pct": 35.36,
+      "confirmed_exploit_pct": 0.0,
+      "status_classes": {
+        "2xx": 1556,
+        "5xx": 851
+      },
+      "top_label_basis": [
+        [
+          "mongodb_legacy_xss_probe",
+          964
+        ],
+        [
+          "mongodb_legacy_sqli_boolean_probe",
+          759
+        ],
+        [
+          "mongodb_legacy_sqli_boolean_sql_error",
+          346
+        ],
+        [
+          "mongodb_legacy_sqli_union_sql_error",
+          338
+        ]
+      ]
+    },
+    "EXPLOITATION": {
+      "count": 0,
+      "pct_of_corpus": 0.0,
+      "unique_requests": 0,
+      "reuse_ratio": 0.0,
+      "has_auth_pct": 0.0,
+      "has_cookie_pct": 0.0,
+      "has_x_user_email_pct": 0.0,
+      "sqli_sig_pct": 0.0,
+      "xss_sig_pct": 0.0,
+      "any_sig_pct": 0.0,
+      "sql_error_pct": 0.0,
+      "confirmed_exploit_pct": 0.0,
+      "status_classes": {},
+      "top_label_basis": []
+    }
+  },
+  "warnings": [
+    "HEADER_SHORTCUT_RISK: has_x_user_email Cramer's V = 0.4526 (drop feature or balance across stages)",
+    "HIGH_REQUEST_REUSE_RATIO: 200.9x (review diversity \u2014 v2 was ~18x)",
+    "LOW_BENIGN_SESSION_SHARE: 7.2% (target >= 30% for reliable benign FPR)"
+  ],
+  "note": "Legacy MongoDB AttackDetection export (MultiStageAttack-SyntheticDataset/generated_http_sessions.json). Kept strictly SEPARATE from the primary real-capture corpus due to 100% GET methods and extreme reuse."
+}

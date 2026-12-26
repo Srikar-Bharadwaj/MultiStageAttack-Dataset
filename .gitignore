@@ -1,0 +1,15 @@
+# Exclude secret blind-audit answer keys
+*_SECRET.csv
+human_audit_key*.csv
+
+# Python / pytest caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Raw external downloads / third-party tools / temporary captures
+data_external/
+raw_captures/
+tools/
+*.tmp
+*.bak

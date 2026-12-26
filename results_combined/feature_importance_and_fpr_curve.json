@@ -1,0 +1,192 @@
+{
+  "feature_count": 46,
+  "context_features_gain_share_pct": 8.74,
+  "top_15_xgb_gain_features": [
+    {
+      "feature": "comment_or_semi_count_log",
+      "is_context": false,
+      "gain_pct": 17.5
+    },
+    {
+      "feature": "recon_path_hint",
+      "is_context": false,
+      "gain_pct": 12.7
+    },
+    {
+      "feature": "quote_count_log",
+      "is_context": false,
+      "gain_pct": 6.62
+    },
+    {
+      "feature": "pct_encoded_ratio",
+      "is_context": false,
+      "gain_pct": 5.81
+    },
+    {
+      "feature": "is_post",
+      "is_context": false,
+      "gain_pct": 4.28
+    },
+    {
+      "feature": "status_4xx",
+      "is_context": false,
+      "gain_pct": 4.08
+    },
+    {
+      "feature": "attack_pressure",
+      "is_context": true,
+      "gain_pct": 4.01
+    },
+    {
+      "feature": "is_get",
+      "is_context": false,
+      "gain_pct": 3.87
+    },
+    {
+      "feature": "log_query_len",
+      "is_context": false,
+      "gain_pct": 3.19
+    },
+    {
+      "feature": "admin_path",
+      "is_context": false,
+      "gain_pct": 3.08
+    },
+    {
+      "feature": "sqli_sig_frac",
+      "is_context": false,
+      "gain_pct": 2.72
+    },
+    {
+      "feature": "special_char_ratio",
+      "is_context": false,
+      "gain_pct": 2.4
+    },
+    {
+      "feature": "is_json_resp",
+      "is_context": false,
+      "gain_pct": 2.1
+    },
+    {
+      "feature": "numeric_query",
+      "is_context": false,
+      "gain_pct": 1.85
+    },
+    {
+      "feature": "query_param_count",
+      "is_context": false,
+      "gain_pct": 1.79
+    }
+  ],
+  "t2_xgb_roc_operating_points_holdout": {
+    "recall_at_1pct_fpr": 0.4167,
+    "recall_at_2pct_fpr": 0.5382,
+    "recall_at_5pct_fpr": 0.7812,
+    "recall_at_10pct_fpr": 0.9653
+  },
+  "t4_hierarchical_operating_curve_holdout": [
+    {
+      "target_val_fpr": 0.01,
+      "gate_threshold": 0.8833,
+      "test_accuracy": 0.8692,
+      "test_macro_f1": 0.8744,
+      "test_mcc": 0.7633,
+      "test_benign_fpr": 0.0456,
+      "test_binary_attack_tpr": 0.7396
+    },
+    {
+      "target_val_fpr": 0.02,
+      "gate_threshold": 0.8208,
+      "test_accuracy": 0.8772,
+      "test_macro_f1": 0.8834,
+      "test_mcc": 0.7787,
+      "test_benign_fpr": 0.0586,
+      "test_binary_attack_tpr": 0.7847
+    },
+    {
+      "target_val_fpr": 0.05,
+      "gate_threshold": 0.6656,
+      "test_accuracy": 0.9239,
+      "test_macro_f1": 0.9223,
+      "test_mcc": 0.8706,
+      "test_benign_fpr": 0.0824,
+      "test_binary_attack_tpr": 0.9444
+    },
+    {
+      "target_val_fpr": 0.1,
+      "gate_threshold": 0.4629,
+      "test_accuracy": 0.9132,
+      "test_macro_f1": 0.9126,
+      "test_mcc": 0.8565,
+      "test_benign_fpr": 0.1063,
+      "test_binary_attack_tpr": 0.9583
+    }
+  ],
+  "t4_hierarchical_operating_curve_cv5": [
+    {
+      "target_val_fpr": 0.01,
+      "cv_acc_mean": 0.8117,
+      "cv_acc_std": 0.0325,
+      "cv_f1_mean": 0.7685,
+      "cv_f1_std": 0.0474,
+      "cv_fpr_mean": 0.0132,
+      "cv_fpr_std": 0.003,
+      "cv_tpr_mean": 0.5943,
+      "cv_tpr_std": 0.0836
+    },
+    {
+      "target_val_fpr": 0.02,
+      "cv_acc_mean": 0.8284,
+      "cv_acc_std": 0.036,
+      "cv_f1_mean": 0.7974,
+      "cv_f1_std": 0.0547,
+      "cv_fpr_mean": 0.0229,
+      "cv_fpr_std": 0.0085,
+      "cv_tpr_mean": 0.6529,
+      "cv_tpr_std": 0.0937
+    },
+    {
+      "target_val_fpr": 0.05,
+      "cv_acc_mean": 0.8483,
+      "cv_acc_std": 0.0261,
+      "cv_f1_mean": 0.8318,
+      "cv_f1_std": 0.0389,
+      "cv_fpr_mean": 0.0566,
+      "cv_fpr_std": 0.0167,
+      "cv_tpr_mean": 0.7494,
+      "cv_tpr_std": 0.0723
+    },
+    {
+      "target_val_fpr": 0.1,
+      "cv_acc_mean": 0.8725,
+      "cv_acc_std": 0.0316,
+      "cv_f1_mean": 0.8689,
+      "cv_f1_std": 0.0316,
+      "cv_fpr_mean": 0.1138,
+      "cv_fpr_std": 0.0448,
+      "cv_tpr_mean": 0.8927,
+      "cv_tpr_std": 0.0884
+    }
+  ],
+  "drop_recon_and_admin_path_diagnostic": {
+    "dropped_features": [
+      "admin_path",
+      "recon_path_hint"
+    ],
+    "remaining_features": 44,
+    "baseline_T2_windowed_XGB": {
+      "accuracy": 0.9159,
+      "macro_f1": 0.9159,
+      "benign_fpr": 0.1063,
+      "whoami_benign_total": 16,
+      "whoami_benign_fp": 12
+    },
+    "without_recon_and_admin_path": {
+      "accuracy": 0.9092,
+      "macro_f1": 0.9125,
+      "benign_fpr": 0.1063,
+      "whoami_benign_total": 16,
+      "whoami_benign_fp": 11
+    }
+  }
+}

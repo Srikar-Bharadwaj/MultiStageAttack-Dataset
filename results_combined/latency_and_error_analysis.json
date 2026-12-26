@@ -1,151 +1,74 @@
 {
   "holdout_check": {
     "T2_windowed_XGB": {
-      "accuracy": 0.9159,
-      "benign_fpr": 0.1063
+      "accuracy": 0.9398,
+      "benign_fpr": 0.0767
     },
     "T4_hierarchical_lowFPR": {
-      "accuracy": 0.9239,
-      "benign_fpr": 0.0824,
-      "gate_threshold": 0.6656
+      "accuracy": 0.9474,
+      "benign_fpr": 0.0497,
+      "gate_threshold": 0.6512
     }
   },
   "online_latency_46_features": {
-    "n_requests_per_pass": 749,
+    "n_requests_per_pass": 665,
     "passes": 5,
-    "total_timed_calls": 3745,
+    "total_timed_calls": 3325,
     "feature_count": 46,
     "hardware_note": "Single-threaded CPU-only Python inference (excluding TLS/proxy I/O)",
     "extract_46_features_only": {
-      "mean_ms": 0.0602,
-      "median_ms": 0.052,
-      "p95_ms": 0.1027,
-      "p99_ms": 0.1646,
-      "throughput_req_per_s": 16610.8
+      "mean_ms": 0.1084,
+      "median_ms": 0.0939,
+      "p95_ms": 0.2187,
+      "p99_ms": 0.3134,
+      "throughput_req_per_s": 9224.8
     },
     "extract_plus_T2_windowed_XGB": {
-      "mean_ms": 0.6135,
-      "median_ms": 0.5514,
-      "p95_ms": 1.0005,
-      "p99_ms": 1.5049,
-      "throughput_req_per_s": 1630.0
+      "mean_ms": 1.2146,
+      "median_ms": 1.1182,
+      "p95_ms": 2.2607,
+      "p99_ms": 2.9004,
+      "throughput_req_per_s": 823.3
     },
     "extract_plus_T4_hierarchical_lowFPR": {
-      "mean_ms": 1.0802,
-      "median_ms": 0.9696,
-      "p95_ms": 1.6984,
-      "p99_ms": 2.541,
-      "throughput_req_per_s": 925.8
+      "mean_ms": 2.2816,
+      "median_ms": 2.0826,
+      "p95_ms": 4.0858,
+      "p99_ms": 5.7192,
+      "throughput_req_per_s": 438.3
     }
   },
   "fp_error_analysis": {
     "T2_windowed_XGB": {
-      "total_benign_test": 461,
-      "total_fp": 49,
-      "fpr": 0.1063,
+      "total_benign_test": 443,
+      "total_fp": 34,
+      "fpr": 0.0767,
       "benign_only_session_reqs": 164,
-      "benign_only_session_fp": 42,
-      "benign_only_fpr": 0.2561,
-      "attack_session_bg_reqs": 297,
-      "attack_session_bg_fp": 7,
-      "attack_session_bg_fpr": 0.0236,
+      "benign_only_session_fp": 23,
+      "benign_only_fpr": 0.1402,
+      "attack_session_bg_reqs": 279,
+      "attack_session_bg_fp": 11,
+      "attack_session_bg_fpr": 0.0394,
       "fp_immediately_after_attack_req": 4,
       "fp_by_predicted_stage": {
-        "RECON": 24,
-        "FUZZING": 21,
-        "INJECTION": 4
-      },
-      "fp_by_endpoint_bucket": {
-        "other_api_or_page": 18,
-        "catalog_or_reviews": 10,
-        "commerce_state": 9,
-        "admin_or_config": 8,
-        "auth_or_users": 3,
-        "search": 1
-      },
-      "fp_by_status_class": {
-        "3xx": 23,
-        "2xx": 23,
-        "4xx": 3
-      },
-      "fp_by_source": {
-        "burp_sqlrequests": 43,
-        "live_augmentor": 4,
-        "burp_stage_extra": 2
-      },
-      "top_10_fp_endpoints": [
-        [
-          "GET /rest/user/whoami",
-          12
-        ],
-        [
-          "GET /rest/admin/application-configuration",
-          6
-        ],
-        [
-          "GET /api/Products/35",
-          4
-        ],
-        [
-          "POST /api/BasketItems/",
-          4
-        ],
-        [
-          "GET /api/Challenges/",
-          2
-        ],
-        [
-          "GET /rest/admin/application-version",
-          2
-        ],
-        [
-          "GET /api/Products/21",
-          2
-        ],
-        [
-          "POST /rest/user/login",
-          2
-        ],
-        [
-          "PUT /api/BasketItems/12",
-          2
-        ],
-        [
-          "GET /api/Products/4",
-          1
-        ]
-      ]
-    },
-    "T4_hierarchical_lowFPR": {
-      "total_benign_test": 461,
-      "total_fp": 38,
-      "fpr": 0.0824,
-      "benign_only_session_reqs": 164,
-      "benign_only_session_fp": 35,
-      "benign_only_fpr": 0.2134,
-      "attack_session_bg_reqs": 297,
-      "attack_session_bg_fp": 3,
-      "attack_session_bg_fpr": 0.0101,
-      "fp_immediately_after_attack_req": 2,
-      "fp_by_predicted_stage": {
-        "RECON": 19,
-        "FUZZING": 18,
-        "INJECTION": 1
+        "RECON": 30,
+        "FUZZING": 4
       },
       "fp_by_endpoint_bucket": {
         "other_api_or_page": 15,
-        "catalog_or_reviews": 8,
-        "commerce_state": 7,
-        "admin_or_config": 5,
-        "auth_or_users": 3
+        "admin_or_config": 9,
+        "socket_polling": 6,
+        "search": 2,
+        "auth_or_users": 2
       },
       "fp_by_status_class": {
-        "2xx": 20,
-        "3xx": 17,
-        "4xx": 1
+        "3xx": 20,
+        "2xx": 11,
+        "4xx": 2,
+        "0xx": 1
       },
       "fp_by_source": {
-        "burp_sqlrequests": 35,
+        "burp_sqlrequests": 31,
         "burp_stage_extra": 2,
         "live_augmentor": 1
       },
@@ -156,38 +79,82 @@
         ],
         [
           "GET /rest/admin/application-configuration",
-          4
+          7
         ],
         [
-          "POST /api/BasketItems/",
-          4
+          "GET /.env/socket.io/",
+          6
         ],
         [
-          "GET /api/Products/35",
-          3
-        ],
-        [
-          "POST /rest/user/login",
-          2
-        ],
-        [
-          "PUT /api/BasketItems/12",
+          "GET /api/Challenges/",
           2
         ],
         [
           "GET /rest/admin/application-version",
+          2
+        ],
+        [
+          "GET /rest/products/search",
+          2
+        ],
+        [
+          "PUT /api/Users/2",
+          2
+        ],
+        [
+          "GET /.env",
+          1
+        ]
+      ]
+    },
+    "T4_hierarchical_lowFPR": {
+      "total_benign_test": 443,
+      "total_fp": 22,
+      "fpr": 0.0497,
+      "benign_only_session_reqs": 164,
+      "benign_only_session_fp": 14,
+      "benign_only_fpr": 0.0854,
+      "attack_session_bg_reqs": 279,
+      "attack_session_bg_fp": 8,
+      "attack_session_bg_fpr": 0.0287,
+      "fp_immediately_after_attack_req": 2,
+      "fp_by_predicted_stage": {
+        "RECON": 21,
+        "FUZZING": 1
+      },
+      "fp_by_endpoint_bucket": {
+        "other_api_or_page": 11,
+        "socket_polling": 6,
+        "admin_or_config": 4,
+        "search": 1
+      },
+      "fp_by_status_class": {
+        "3xx": 13,
+        "2xx": 8,
+        "0xx": 1
+      },
+      "fp_by_source": {
+        "burp_sqlrequests": 22
+      },
+      "top_10_fp_endpoints": [
+        [
+          "GET /rest/user/whoami",
+          10
+        ],
+        [
+          "GET /.env/socket.io/",
+          6
+        ],
+        [
+          "GET /rest/admin/application-configuration",
+          4
+        ],
+        [
+          "GET /.env",
           1
         ],
         [
-          "GET /api/Products/21",
-          1
-        ],
-        [
-          "GET /api/Products/4",
-          1
-        ],
-        [
-          "POST /api/Users/",
+          "GET /rest/products/search",
           1
         ]
       ]
@@ -199,31 +166,31 @@
         "k": 1,
         "m": 5,
         "benign_sessions": 5,
-        "benign_false_alarms": 2,
-        "benign_session_far": 0.4,
-        "attack_sessions": 20,
-        "attack_detected": 15,
-        "attack_session_tpr": 0.75
+        "benign_false_alarms": 0,
+        "benign_session_far": 0.0,
+        "attack_sessions": 18,
+        "attack_detected": 11,
+        "attack_session_tpr": 0.6111
       },
       {
         "k": 2,
         "m": 5,
         "benign_sessions": 5,
-        "benign_false_alarms": 2,
-        "benign_session_far": 0.4,
-        "attack_sessions": 20,
-        "attack_detected": 14,
-        "attack_session_tpr": 0.7
+        "benign_false_alarms": 0,
+        "benign_session_far": 0.0,
+        "attack_sessions": 18,
+        "attack_detected": 9,
+        "attack_session_tpr": 0.5
       },
       {
         "k": 3,
         "m": 5,
         "benign_sessions": 5,
-        "benign_false_alarms": 2,
-        "benign_session_far": 0.4,
-        "attack_sessions": 20,
-        "attack_detected": 14,
-        "attack_session_tpr": 0.7
+        "benign_false_alarms": 0,
+        "benign_session_far": 0.0,
+        "attack_sessions": 18,
+        "attack_detected": 8,
+        "attack_session_tpr": 0.4444
       }
     ],
     "T4_hierarchical_lowFPR": [
@@ -231,31 +198,31 @@
         "k": 1,
         "m": 5,
         "benign_sessions": 5,
-        "benign_false_alarms": 2,
-        "benign_session_far": 0.4,
-        "attack_sessions": 20,
-        "attack_detected": 15,
-        "attack_session_tpr": 0.75
+        "benign_false_alarms": 0,
+        "benign_session_far": 0.0,
+        "attack_sessions": 18,
+        "attack_detected": 10,
+        "attack_session_tpr": 0.5556
       },
       {
         "k": 2,
         "m": 5,
         "benign_sessions": 5,
-        "benign_false_alarms": 2,
-        "benign_session_far": 0.4,
-        "attack_sessions": 20,
-        "attack_detected": 13,
-        "attack_session_tpr": 0.65
+        "benign_false_alarms": 0,
+        "benign_session_far": 0.0,
+        "attack_sessions": 18,
+        "attack_detected": 8,
+        "attack_session_tpr": 0.4444
       },
       {
         "k": 3,
         "m": 5,
         "benign_sessions": 5,
-        "benign_false_alarms": 2,
-        "benign_session_far": 0.4,
-        "attack_sessions": 20,
-        "attack_detected": 11,
-        "attack_session_tpr": 0.55
+        "benign_false_alarms": 0,
+        "benign_session_far": 0.0,
+        "attack_sessions": 18,
+        "attack_detected": 7,
+        "attack_session_tpr": 0.3889
       }
     ]
   }

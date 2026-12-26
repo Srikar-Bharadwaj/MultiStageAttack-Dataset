@@ -12,13 +12,14 @@ from __future__ import annotations
 import gzip
 import http.client
 import http.server
+import json
 import re
 import socketserver
 import threading
 import time
 import zlib
 from typing import Any, Callable, Dict, List, Optional
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 from .schema import (
     HttpRecord,
@@ -83,8 +84,48 @@ def classify_proxied_request(
             return 4, 4, "xss_reflected_exec", True, f"{tool_tag}_xss_reflected_unescaped"
         return 3, 3, "xss_reflected", False, f"{tool_tag}_xss_probe"
 
-    # 4. Heuristic fuzzing (single quote/bracket/random numeric/type boundary probes by sqlmap)
-    if re.search(r"['\"`,()\[\]{}]|%27|%22|%5c|\\\)|-?\d{5,}|null|NaN|rand", f"{query}&{body}", re.IGNORECASE):
+    # 4. Heuristic fuzzing (double-decoded, JSON-aware: ignores valid JSON braces/quotes,
+    #    harmless JS Date cache-busters like ?d=Tue Jun 23 2026, and URL-encoded %20 digits!)
+    _boundary_re = re.compile(r"^(?:-1|0|-?\d{5,}|null|nan|undefined|none|true|false)$", re.IGNORECASE)
+    _fuzz_chars_re = re.compile(r"['\"`<>\\]|;|\$\(|\|\||&&|\.\./|\.\.\\|--|/\*|\*/|\bping\b", re.IGNORECASE)
+    fuzz_hit = False
+    bt = (body or "").strip()
+    if bt.startswith("{") and bt.endswith("}"):
+        try:
+            obj = json.loads(bt)
+
+            def _walk_val(v: Any) -> bool:
+                if isinstance(v, dict):
+                    return any(_walk_val(x) for x in v.values())
+                if isinstance(v, list):
+                    return any(_walk_val(x) for x in v)
+                if v is None:
+                    return True
+                if isinstance(v, bool):
+                    return False
+                if isinstance(v, (int, float)):
+                    return v < 0 or abs(v) >= 99999
+                sv = double_unquote(str(v)).strip()
+                return bool(_fuzz_chars_re.search(sv) or sv.lower() in ("null", "nan", "undefined", "inf"))
+
+            fuzz_hit = _walk_val(obj)
+        except Exception:
+            fuzz_hit = status >= 400
+    else:
+        dec_b = double_unquote(body or "")
+        if _fuzz_chars_re.search(dec_b) or status >= 500:
+            fuzz_hit = True
+    if not fuzz_hit:
+        for pk, pv in parse_qsl(query or "", keep_blank_values=True):
+            dpv = double_unquote(pv).strip()
+            if pk.lower() == "d" and re.match(r"^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s", dpv):
+                continue
+            if _fuzz_chars_re.search(dpv) or _boundary_re.match(dpv):
+                fuzz_hit = True
+                break
+    if not fuzz_hit and status >= 500:
+        fuzz_hit = True
+    if fuzz_hit:
         if status >= 400 or ev["has_sql_error"]:
             return 2, 2, "fuzz_error_inducing", False, f"{tool_tag}_heuristic_fuzz_error_{status}"
         return 2, 2, "fuzz_boundary", False, f"{tool_tag}_heuristic_fuzz_probe"

@@ -4,7 +4,7 @@
     "requests": 4219,
     "unique_requests": 908,
     "reuse_ratio": 4.65,
-    "benign_only_sessions": 26,
+    "benign_only_sessions": 29,
     "sessions_by_source": {
       "burp_sqlrequests": 62,
       "burp_stage_extra": 29,
@@ -13,20 +13,17 @@
     "dropped_external_telemetry_requests": 71,
     "duplicate_xml_files_skipped": 0,
     "header_cramers_v": {
-      "has_auth_header": 0.208,
-      "has_cookie": 0.3071,
-      "has_x_user_email": 0.2114
+      "has_auth_header": 0.2021,
+      "has_cookie": 0.3182,
+      "has_x_user_email": 0.38
     },
     "warnings": [
+      "HEADER_SHORTCUT_RISK: has_x_user_email Cramer's V = 0.38 (drop feature or balance across stages)",
       "HIGH_REQUEST_REUSE_RATIO: 4.65x (review diversity \u2014 v2 was ~18x)",
-      "LOW_BENIGN_SESSION_SHARE: 17.22% (target >= 30% for reliable benign FPR)"
+      "LOW_BENIGN_SESSION_SHARE: 19.21% (target >= 30% for reliable benign FPR)"
     ]
   },
   "mongodb_legacy_separate": {
-    "found": true,
-    "sessions": 500,
-    "requests": 11853,
-    "unique_requests": 59,
-    "reuse_ratio": 200.9
+    "found": false
   }
 }

@@ -1,6 +1,6 @@
 # Multi-Stage Web Injection Attack Dataset & Causal Detection Pipeline
 
-This **public repository** contains the primary dataset, audit reports, deterministic splits, verified experimental outputs, 300-DPI figures, blinded double-annotation kit, and reproducible Python pipeline accompanying the manuscript:
+This **public repository** contains the **blind-audit-cleaned** primary dataset, forensic audit reports, deterministic splits, verified experimental outputs, 300-DPI figures, offline blinded reviewer tool, and reproducible Python pipeline accompanying the manuscript:
 
 > **"Context-Aware Detection of Multi-Stage Web Injection Attacks Using Strictly Causal Sequential HTTP Analysis"**  
 > Koustav Mitra, Ganesh Khekare\*, Murikipudi Bharadwaj, and Rokalla Sanjay  
@@ -8,110 +8,82 @@ This **public repository** contains the primary dataset, audit reports, determin
 
 ---
 
-## Key Methodological Upgrades (Addressing Peer-Review Validity Requirements)
+## Key Methodological Upgrades & Blinded Human-Audit Findings
 
-1. **No Markov block stitching:** The primary corpus unifies three un-stitched, real local OWASP Juice Shop (`v20.2.0`, `127.0.0.1:9000`) capture sources rather than composing single-stage blocks.
-2. **Telemetry & credential hygiene:** **71 leaked external browser telemetry requests** (from `twitter.com`, `x.com`, `accounts.google.com`, `accounts.youtube.com`, `play.google.com`, and `www.gstatic.com`) were detected and stripped from the original Burp Suite exports. All `Authorization`, `Cookie`, `Set-Cookie`, `X-Auth-Token`, JWTs, and password fields are redacted (`[REDACTED]`).
-3. **Dual request-level ground truth:** Every HTTP transaction carries `request_stage ∈ {0..4}` (separating **1,736 background `NORMAL` requests** inside attack sessions from actual attack transactions) alongside `label_basis` and `confirmed_exploit` evidence.
-4. **Artifact-free causal features:** All primary models exclude `has_auth_header`, `has_cookie`, `has_x_user_email`, and `log_request_index` by default (Cramér's V audited in `audit_report_v3.json`; full-pipeline shortcut ablations confirm ≤ +0.80 pp shift).
-5. **Anti-circularity & external validation:** Dropping 10 rubric-overlapping features leaves `XGB-W` at **89.85% accuracy / 0.9032 Macro-F1**. The request-only Tier-1 layer is additionally benchmarked on the full deduplicated **CSIC 2010** dataset (**34,415 unique requests; `n_test = 10,325`**).
-6. **Transparent separation of legacy data:** An older MongoDB export (**500 sessions; 11,853 GET-only rows; 59 unique tuples = 200.9× reuse**) is quarantined in [`legacy_mongodb_archive/`](legacy_mongodb_archive/) strictly as a repetition-bias audit benchmark and is **never** mixed into the primary corpus.
-
----
-
-## Repository Structure
-
-| Path | Description |
-| :--- | :--- |
-| [`data_combined/all_sessions.jsonl`](data_combined/all_sessions.jsonl) | **Primary corpus:** 151 sessions, 4,219 HTTP transactions, 908 unique tuples (`4.65×` reuse), real timestamps (0 missing), credentials redacted. |
-| `data_combined/audit_report_v3.json` | Complete per-stage counts, unique counts, Cramér's V header-shortcut audit, real inter-arrival statistics, and warnings. |
-| `data_combined/build_report.json` | Source breakdown (`burp_sqlrequests`: 62, `burp_stage_extra`: 29, `live_augmentor`: 60) and dropped external telemetry count (`71`). |
-| `data_combined/splits_v3.json` | Deterministic splits (`holdout_70_15_15`, `stratified_session_5fold`, `leave_one_tool_out`) and cross-split overlap audit. |
-| `data_combined/human_audit_sheet_blind.csv` | Stratified **300-row blinded** annotation sheet (automated labels withheld) prepared for independent two-annotator Cohen's κ verification. *(The answer-key CSV is intentionally excluded from version control.)* |
-| `data_combined/mongodb_legacy_audit.json` | Audit summary of the archived 59-template MongoDB export (`200.9×` reuse). |
-| [`results_combined/`](results_combined/) | Verified JSON reports (`experiment_report_v3.json`, `noncircular_and_source_comparison.json`, `csic2010_results.json`, `latency_and_error_analysis.json`, `feature_importance_and_fpr_curve.json`), Markdown summaries (`PAPER_TABLES_READY.md`, `ERROR_ANALYSIS_SUMMARY.md`, `FEATURE_IMPORTANCE_AND_FPR_CURVE.md`), and all 8 300-DPI figures (`figures/fig0_*.png`–`fig7_*.png`). |
-| [`v3_pipeline/`](v3_pipeline/) | Complete reproducible code: `collector/`, `modeling/` (incl. `benchmark_and_error_analysis.py` & `feature_importance_and_fpr_curve.py`), `kappa_kit/` (blank two-annotator sheets, rubric, merge/score script), `tests/` (6/6 passing), `CAPTURE_PROTOCOL.md`, `DVWA_CAPTURE_QUICKSTART.md`, `requirements.txt`, and PowerShell orchestration scripts. |
-| [`legacy_mongodb_archive/`](legacy_mongodb_archive/) | Quarantined earlier MongoDB export (see [`README_LEGACY.md`](legacy_mongodb_archive/README_LEGACY.md) for the repetition-bias warning). |
+1. **No Markov block stitching:** Unifies three un-stitched, real local OWASP Juice Shop (`v20.2.0`, `127.0.0.1:9000`) capture sources (`151` sessions; `4,219` transactions; `908` unique tuples; `4.65×` reuse).
+2. **Telemetry & credential hygiene:** **71 leaked external browser telemetry requests** were detected and stripped from legacy Burp Suite exports. All `Authorization`, `Cookie`, `Set-Cookie`, `X-Auth-Token`, JWTs, and password fields are redacted (`[REDACTED]`).
+3. **Blinded single-author human audit caught two real rubric bugs (`n = 300`):** One author independently annotated 300 stratified blinded transactions (`v3_pipeline/kappa_kit/annotator_1_sheet.csv`; zero pre-filled labels, automated tags hidden; see [`HUMAN_AUDIT_FINDINGS.md`](v3_pipeline/kappa_kit/HUMAN_AUDIT_FINDINGS.md)). Initial comparison yielded `39.33%` exact agreement (`κ = 0.1850`, `QWK = 0.4211`) and immediately uncovered:
+   - **Post-login `X-User-Email` echo contamination:** OWASP Juice Shop echoes the authenticated email string (`admin@juice-sh.op'--`) on subsequent benign GET/POSTs; scanning `X-User-Email` had falsely stamped **335/591 (56.7%)** pre-fix `INJECTION` labels!
+   - **Naive JSON/date regex defects:** Matched `{`, `}`, `"` inside valid JSON commerce POST bodies and `%20` concatenated with year digits (`?d=Thu%20Sep%2003%202026` → `202026`) as `FUZZING`.
+   - **After objective repair** (regression-locked in `tests/test_phase1_pipeline.py`), re-scoring the **exact same 300 untouched human labels** lifted ordinal **QWK from `0.4211 → 0.7046`** (`[0.6144, 0.7703]`; unweighted `κ = 0.2498`, `[0.1590, 0.3322]`; `49.33%` exact) and cut **`INJECTION → NORMAL` errors from `30 → 0`** (`31/32` exact) and **`FUZZING → NORMAL` from `26 → 4`**.
+4. **Artifact-free causal features:** All primary models exclude `has_auth_header`, `has_cookie`, `has_x_user_email` (Cramér's V = `0.3800`!), and `log_request_index`. Full-pipeline ablations show ≤ `+0.61 pp` shift when re-added.
+5. **Anti-circularity & external validation:** Dropping 10 rubric-overlapping features preserves **`92.93%` acc / `0.9493` Macro-F1 / `91.89%` Recall @ 5% FPR**. Request-only Tier-1 is validated on deduplicated **CSIC 2010** (`34,415` unique requests; `n_test = 10,325`).
+6. **Legacy MongoDB export quarantined:** Stored separately in [`legacy_mongodb_archive/`](legacy_mongodb_archive/) (`59` unique GETs = `200.9×` reuse; `95.41%` acc vs. `0.3672` Macro-F1).
 
 ---
 
-## Primary Corpus Breakdown (`n = 4,219`, 151 Sessions)
+## Primary Corpus Breakdown (Cleaned, `n = 4,219`, 151 Sessions, 29 Benign-Only)
 
 | Stage | Name | Requests (%) | Unique Tuples | Reuse | Auth Header % | SQLi/XSS Sig. % | Confirmed Exploit % |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 0 | `NORMAL` | 2,449 (58.0%) | 642 | 3.81× | 27.7% | 0.0% | 0.0% |
-| 1 | `RECON` | 839 (19.9%) | 58 | 14.47× | 25.3% | 0.0% | 0.0% |
-| 2 | `FUZZING` | 328 (7.8%) | 141 | 2.33× | 18.9% | 0.0% | 0.0% |
-| 3 | `INJECTION` | 591 (14.0%) | 98 | 6.03× | 2.4% | 100.0% | 0.0% |
+| 0 | `NORMAL` | 2,717 (64.4%) | 687 | 3.95× | 27.2% | 0.0% | 0.0% |
+| 1 | `RECON` | 985 (23.4%) | 56 | 17.59× | 22.6% | 0.0% | 0.0% |
+| 2 | `FUZZING` | 249 (5.9%) | 92 | 2.71× | 1.6% | 0.0% | 0.0% |
+| 3 | `INJECTION` | 256 (6.1%) | 75 | 3.41× | 0.0% | 100.0% | 0.0% |
 | 4 | `EXPLOITATION` | 12 (0.3%) | 4 | 3.00× | 0.0% | 100.0% | 100.0% |
 
 > **Known Limitations (Disclosed Openly):**
-> - **Stage 4 (`EXPLOITATION`) scarcity:** Only 12 verified rows (4 unique; 2 in held-out test) exist in this corpus; Stage 4 test metrics are preliminary.
-> - **Blinded human audit pending:** Automated rubric labels are audited via the 36-feature anti-circularity test (`89.85%` acc). Separate blank annotator sheets and scoring scripts are provided under `v3_pipeline/kappa_kit/`; no unverified κ values are claimed.
-> - **Single-app sequential sessions:** End-to-end sequential evaluation (`T2`–`T4`) uses OWASP Juice Shop (`Node.js/Express/SQLite`). Cross-application request-level validation uses **CSIC 2010** (`n_test = 10,325`). Multi-app DVWA capture instructions are included in `v3_pipeline/DVWA_CAPTURE_QUICKSTART.md`.
+> - **Stage 4 (`EXPLOITATION`) scarcity:** Only `12` verified rows (`4` unique; `2` in holdout test).
+> - **Single-annotator blinded audit:** One author completed all 300 rows (`annotator_1_sheet.csv`). Independent second-annotator review (`annotator_2_sheet.csv`) remains future work and is not claimed here.
+> - **Single-app sequential scope:** Sequential evaluation (`T2`–`T4`) uses OWASP Juice Shop (`Node.js/Express/SQLite`); CSIC 2010 validates request-only Tier-1. DVWA capture instructions are in `v3_pipeline/DVWA_CAPTURE_QUICKSTART.md`.
 
 ---
 
-## Headline Verified Results
+## Headline Verified Results (Post-Audit Cleaned Corpus)
 
 | Setting / Model | Accuracy | Macro-F1 | Benign FPR | ROC-AUC | Recall @ 5% FPR |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Holdout (`n = 749`): `T1_stateless_XGB` | 86.52% | 0.8751 | 14.32% | 0.9359 | 45.83% |
-| Holdout (`n = 749`): `T2_windowed_XGB` | 91.59% | 0.9159 | 10.63% | 0.9715 | 78.12% |
-| Holdout (`n = 749`): `T3_ensemble_XGB_LSTM` | 91.32% | 0.9141 | 11.28% | **0.9782** | **86.11%** |
-| Holdout (`n = 749`): `T4_hierarchical_lowFPR` | **92.39%** | **0.9223** | **8.24%** | 0.9718 | 75.35% |
-| 5-Fold CV: `T3_ensemble_XGB_LSTM` | **88.96 ± 1.76%** | **0.8933 ± 0.0270** | 10.45 ± 1.95% | — | — |
-| 5-Fold CV: `T4_hierarchical_lowFPR` (target 5%) | 84.83 ± 2.61% | 0.8318 ± 0.0389 | **5.66 ± 1.67%** | — | — |
-| Anti-Circularity (`−10` rubric features): `XGB-W` | 89.85% | 0.9032 | 12.15% | 0.9572 | 73.96% |
+| Holdout (`n = 665`): `T1_stateless_XGB` | 93.68% | 0.9520 | 8.80% | 0.9726 | 70.27% |
+| Holdout (`n = 665`): `T2_windowed_XGB` | 93.98% | 0.9524 | 7.67% | 0.9781 | 89.19% |
+| Holdout (`n = 665`): `T3_ensemble_XGB_LSTM` | 93.98% | 0.9506 | 7.90% | **0.9821** | 90.99% |
+| Holdout (`n = 665`): **`T4_hierarchical_lowFPR`** | **94.74%** | **0.9550** | **4.97%** | 0.9782 | **95.95%** |
+| 5-Fold CV: `T1_stateless_XGB` | 94.17 ± 2.33% | 0.9510 ± 0.0197 | 7.35 ± 3.00% | — | — |
+| 5-Fold CV: `T2_windowed_XGB` | 93.76 ± 1.83% | 0.9494 ± 0.0129 | **6.33 ± 1.95%** | — | — |
+| 5-Fold CV: `T4_hierarchical_lowFPR` (5% target) | 92.32 ± 1.75% | 0.9334 ± 0.0189 | 6.60 ± 4.05% | — | — |
+| Anti-Circularity (`−10` rubric feat.): `XGB-W` | 92.93% | 0.9493 | 8.80% | 0.9760 | **91.89%** |
 | External **CSIC 2010** (`n_test = 10,325`): `TF-IDF LR` | **96.13%** | **0.9609** | **0.64%** | **0.9936** | **97.22%** |
 
-### Additional Verified Diagnostics (Latency, Calibration Curve & Error Analysis)
-- **5-Fold CV `T4_hierarchical_lowFPR` Calibration Curve** (`results_combined/FEATURE_IMPORTANCE_AND_FPR_CURVE.md`): Target validation FPR tracks unseen fold FPR nearly 1-to-1:
-  - Target `1%` → **`1.32% ± 0.30%` CV benign FPR** (`59.43% ± 8.36%` attack TPR, `81.17% ± 3.25%` acc)
-  - Target `2%` → **`2.29% ± 0.85%` CV benign FPR** (`65.29% ± 9.37%` attack TPR, `82.84% ± 3.60%` acc)
-  - Target `5%` → **`5.66% ± 1.67%` CV benign FPR** (`74.94% ± 7.23%` attack TPR, `84.83% ± 2.61%` acc)
-  - Target `10%` → **`11.38% ± 4.48%` CV benign FPR** (`89.27% ± 8.84%` attack TPR, `87.25% ± 3.16%` acc)
-- **Single-Threaded Online CPU Latency (46 causal features, 3,745 timed calls, excl. TLS/proxy I/O):** Extraction only = **`0.0520 ms/req`** median (`16,610.8 req/s`); Extract + `T2_windowed_XGB` = **`0.5514 ms/req`** (`1,630.0 req/s/core`); Extract + `T4_hierarchical_lowFPR` = **`0.9696 ms/req`** (`925.8 req/s/core`).
-- **False-Positive Root Cause (`n_benign = 461`, holdout):** Background normal requests inside attack sessions incur just **`1.01%` FPR (`3/297`)** under `T4_hierarchical_lowFPR`; **`35/38` (`92.1%`)** FPs occur inside benign-only `burp_sqlrequests` sessions, led by routine SPA calls to `GET /rest/user/whoami` (`12` FPs) and `GET /rest/admin/application-configuration` (`4` FPs). Only `1/38` FPs is predicted as `INJECTION`. Dropping `recon_path_hint` and `admin_path` preserves **`90.92%` accuracy (`0.9125` Macro-F1)** with `whoami` FPs shifting `12/16 → 11/16`, confirming structural rather than regex-only coupling.
-- **Task B Next-Distinct-Stage Forecasting (`n = 234` real transitions):** `T4_multitask_causal_GRU` achieves **82.91% Top-1** vs. **68.38%** predicted-stage empirical prior (exact McNemar **p < 0.0001**, 39 vs. 5 discordant transitions) and **72.65%** first-order oracle prior.
-- **Noisy File-Level vs. Request-Level Labels:** Using legacy capture-file inheritance inflates benign FPR to **68.15%–70.37%** (vs. **10.63%–14.53%** with dual request-level labels).
+### Key Verified Diagnostics
+- **Raw accuracy vs. low-FPR sensitivity:** Once ghost `X-User-Email` labels are removed, raw accuracy between `T1_stateless_XGB` (`93.68%`) and `T2_windowed_XGB` (`93.98%`) converges (`+0.30 pp`, `p = 0.78`), while causal session context delivers decisive gains in **Recall @ 5% FPR (`70.27% → 89.19%–95.95%`)** and ranks **`attack_pressure` #1 overall by XGBoost gain (`16.64%`; `19.35%` across 9 causal context features)**.
+- **5-Fold CV `T4_hierarchical_lowFPR` Calibration Curve** (`results_combined/FEATURE_IMPORTANCE_AND_FPR_CURVE.md`):
+  - Target `1%` → **`1.82% ± 1.17%` FPR** (`76.49% ± 8.80%` attack TPR, `90.30% ± 3.29%` acc)
+  - Target `2%` → **`3.10% ± 1.70%` FPR** (`81.03% ± 8.68%` attack TPR, `91.09% ± 2.58%` acc)
+  - Target `5%` → **`6.60% ± 4.05%` FPR** (`90.95% ± 7.35%` attack TPR, `92.32% ± 1.75%` acc)
+  - Target `10%` → **`10.36% ± 4.42%` FPR** (`97.86% ± 1.46%` attack TPR, `92.40% ± 2.66%` acc)
+- **Single-Threaded Online CPU Latency (46 features, 3,325 calls, excl. TLS/proxy I/O):** Extraction = **`0.0939 ms/req`** median (`9,224.8 req/s`); Extract + `T2_windowed_XGB` = **`1.1182 ms/req`** (`823.3 req/s/core`); Extract + `T4_hierarchical_lowFPR` = **`2.0826 ms/req`** (`438.3 req/s/core`).
+- **Task B Next-Distinct-Stage Forecasting (`n = 219` real transitions):** `T4_multitask_causal_GRU` achieves **`87.21%` Top-1** vs. **`81.28%`** empirical prior (exact McNemar `p = 0.0010`, `14` vs. `1`) and **`83.56%`** first-order oracle prior.
+- **File-Level vs. Request-Level Labels:** Legacy file-level inheritance still inflates benign FPR to **`65.19%–69.63%`** (vs. **`7.00%–8.80%`** cleaned request-level).
+- **Benign FP Root Cause (`n_benign = 443`):** Zero `NORMAL → INJECTION` errors for both `T2` and `T4a`; `20/22` (`90.9%`) `T4a` FPs cluster on `GET /rest/user/whoami` (`10`), `GET /.env/socket.io/` (`6`), and `GET /rest/admin/application-configuration` (`4`). Holdout benign-session FAR is **`0/5` (`0.0%`)** for both `T2` and `T4a`.
 
 ---
 
 ## Reproducing the Results
 
 ```bash
-# 1. Install dependencies (Python 3.10–3.13)
 pip install -r v3_pipeline/requirements.txt
-
-# 2. Run automated causal, ingestion & kappa-kit unit tests (6/6 passing)
 cd v3_pipeline
-pytest tests/ -v
+pytest tests/ -v   # 7/7 passing (incl. X-User-Email & JSON/date regression test)
 
-# 3. Re-run the full 4-tier experiment on the primary corpus
 python -m modeling.run_experiment \
   --input ../data_combined/all_sessions.jsonl \
   --splits ../data_combined/splits_v3.json \
   --out-dir ../results_reproduced \
   --epochs 25 --seeds 42 43 44
 
-# 4. Re-run 46-feature latency, FP error analysis, feature importance & CV FPR curve
 python -m modeling.benchmark_and_error_analysis
 python -m modeling.feature_importance_and_fpr_curve
-
-# 5. Re-run anti-circularity & label-comparison audit
-#    (To include the archived MongoDB repetition test, first convert
-#     legacy_mongodb_archive/generated_http_sessions.json via collector.build_combined_existing
-#     and pass --mongodb-jsonl <converted.jsonl>.)
-python -m modeling.eval_noncircular \
-  --input ../data_combined/all_sessions.jsonl \
-  --splits ../data_combined/splits_v3.json \
-  --out-dir ../results_reproduced
-
-# 6. External CSIC 2010 benchmark (place raw .txt files from the archive below into data_external/csic2010/)
-python -m modeling.eval_csic2010 \
-  --data-dir data_external/csic2010 \
-  --out-dir ../results_reproduced
+python -m modeling.eval_noncircular --input ../data_combined/all_sessions.jsonl --splits ../data_combined/splits_v3.json --out-dir ../results_reproduced
+python -m modeling.eval_csic2010 --data-dir data_external/csic2010 --out-dir ../results_reproduced
 ```
 
 ---

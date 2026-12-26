@@ -6,8 +6,8 @@
   "unique_requests_by_app": {
     "juiceshop": 908
   },
-  "benign_only_sessions": 26,
-  "benign_only_session_pct": 17.22,
+  "benign_only_sessions": 29,
+  "benign_only_session_pct": 19.21,
   "sessions_by_app": {
     "juiceshop": 151
   },
@@ -46,36 +46,35 @@
     "inter_arrival_max_s": 558.0
   },
   "header_shortcut_cramers_v": {
-    "has_auth_header": 0.208,
-    "has_cookie": 0.3071,
-    "has_x_user_email": 0.2114
+    "has_auth_header": 0.2021,
+    "has_cookie": 0.3182,
+    "has_x_user_email": 0.38
   },
   "per_stage_summary": {
     "NORMAL": {
-      "count": 2449,
-      "pct_of_corpus": 58.05,
-      "unique_requests": 642,
-      "reuse_ratio": 3.81,
-      "has_auth_pct": 27.73,
-      "has_cookie_pct": 70.72,
-      "has_x_user_email_pct": 39.36,
+      "count": 2717,
+      "pct_of_corpus": 64.4,
+      "unique_requests": 687,
+      "reuse_ratio": 3.95,
+      "has_auth_pct": 27.24,
+      "has_cookie_pct": 70.37,
+      "has_x_user_email_pct": 46.04,
       "sqli_sig_pct": 0.0,
       "xss_sig_pct": 0.0,
       "any_sig_pct": 0.0,
       "sql_error_pct": 0.04,
       "confirmed_exploit_pct": 0.0,
       "status_classes": {
-        "3xx": 947,
-        "2xx": 1120,
+        "3xx": 1043,
+        "2xx": 1157,
         "1xx": 68,
-        "5xx": 32,
-        "4xx": 275,
+        "4xx": 442,
         "0xx": 7
       },
       "top_label_basis": [
         [
           "burp_sqlrequests_normal",
-          1203
+          1351
         ],
         [
           "benign_verified_session",
@@ -83,126 +82,125 @@
         ],
         [
           "live_augmentor_normal",
-          486
+          574
         ],
         [
           "burp_stage_extra_normal",
-          47
+          79
         ]
       ]
     },
     "RECON": {
-      "count": 839,
-      "pct_of_corpus": 19.89,
-      "unique_requests": 58,
-      "reuse_ratio": 14.47,
-      "has_auth_pct": 25.27,
-      "has_cookie_pct": 89.87,
-      "has_x_user_email_pct": 61.74,
+      "count": 985,
+      "pct_of_corpus": 23.35,
+      "unique_requests": 56,
+      "reuse_ratio": 17.59,
+      "has_auth_pct": 22.64,
+      "has_cookie_pct": 87.82,
+      "has_x_user_email_pct": 67.61,
       "sqli_sig_pct": 0.0,
       "xss_sig_pct": 0.0,
       "any_sig_pct": 0.0,
       "sql_error_pct": 0.0,
       "confirmed_exploit_pct": 0.0,
       "status_classes": {
-        "2xx": 193,
-        "5xx": 6,
-        "3xx": 638,
+        "3xx": 692,
+        "2xx": 291,
         "0xx": 1,
         "4xx": 1
       },
       "top_label_basis": [
         [
           "burp_sqlrequests_endpoint_probe",
-          743
+          856
         ],
         [
           "live_augmentor_endpoint_probe",
-          85
+          120
         ],
         [
           "burp_stage_extra_endpoint_probe",
-          11
+          9
         ]
       ]
     },
     "FUZZING": {
-      "count": 328,
-      "pct_of_corpus": 7.77,
-      "unique_requests": 141,
-      "reuse_ratio": 2.33,
-      "has_auth_pct": 18.9,
-      "has_cookie_pct": 72.56,
-      "has_x_user_email_pct": 31.1,
+      "count": 249,
+      "pct_of_corpus": 5.9,
+      "unique_requests": 92,
+      "reuse_ratio": 2.71,
+      "has_auth_pct": 1.61,
+      "has_cookie_pct": 47.79,
+      "has_x_user_email_pct": 0.8,
       "sqli_sig_pct": 0.0,
       "xss_sig_pct": 0.0,
       "any_sig_pct": 0.0,
-      "sql_error_pct": 3.05,
+      "sql_error_pct": 4.02,
       "confirmed_exploit_pct": 0.0,
       "status_classes": {
-        "2xx": 161,
-        "4xx": 48,
-        "5xx": 72,
-        "3xx": 47
+        "5xx": 110,
+        "2xx": 127,
+        "4xx": 9,
+        "3xx": 3
       },
       "top_label_basis": [
         [
-          "burp_sqlrequests_heuristic_fuzz_probe",
-          128
+          "live_augmentor_heuristic_fuzz_probe",
+          94
         ],
         [
-          "live_augmentor_heuristic_fuzz_probe",
-          54
+          "burp_sqlrequests_heuristic_fuzz_error_500",
+          46
         ],
         [
           "live_augmentor_heuristic_fuzz_error_500",
           36
         ],
         [
-          "burp_stage_extra_heuristic_fuzz_error_401",
-          29
+          "burp_stage_extra_heuristic_fuzz_error_500",
+          28
         ],
         [
-          "burp_stage_extra_heuristic_fuzz_probe",
-          26
+          "burp_sqlrequests_heuristic_fuzz_probe",
+          19
         ]
       ]
     },
     "INJECTION": {
-      "count": 591,
-      "pct_of_corpus": 14.01,
-      "unique_requests": 98,
-      "reuse_ratio": 6.03,
-      "has_auth_pct": 2.37,
-      "has_cookie_pct": 41.46,
-      "has_x_user_email_pct": 56.85,
-      "sqli_sig_pct": 82.23,
-      "xss_sig_pct": 17.77,
+      "count": 256,
+      "pct_of_corpus": 6.07,
+      "unique_requests": 75,
+      "reuse_ratio": 3.41,
+      "has_auth_pct": 0.0,
+      "has_cookie_pct": 28.52,
+      "has_x_user_email_pct": 0.39,
+      "sqli_sig_pct": 58.98,
+      "xss_sig_pct": 41.02,
       "any_sig_pct": 100.0,
-      "sql_error_pct": 2.03,
+      "sql_error_pct": 4.69,
       "confirmed_exploit_pct": 0.0,
       "status_classes": {
-        "3xx": 114,
-        "2xx": 240,
+        "3xx": 8,
+        "2xx": 139,
         "5xx": 105,
-        "4xx": 132
+        "4xx": 4
       },
       "top_label_basis": [
-        [
-          "live_augmentor_sqli_boolean_probe",
-          219
-        ],
-        [
-          "burp_sqlrequests_sqli_boolean_probe",
-          197
-        ],
         [
           "live_augmentor_xss_probe",
           88
         ],
         [
+          "live_augmentor_sqli_boolean_probe",
+          56
+        ],
+        [
           "live_augmentor_sqli_union_probe",
           32
+        ],
+        [
+          "burp_sqlrequests_sqli_boolean_probe",
+          25
         ],
         [
           "burp_stage_extra_xss_probe",
@@ -239,8 +237,9 @@
     }
   },
   "warnings": [
+    "HEADER_SHORTCUT_RISK: has_x_user_email Cramer's V = 0.38 (drop feature or balance across stages)",
     "HIGH_REQUEST_REUSE_RATIO: 4.65x (review diversity \u2014 v2 was ~18x)",
-    "LOW_BENIGN_SESSION_SHARE: 17.22% (target >= 30% for reliable benign FPR)"
+    "LOW_BENIGN_SESSION_SHARE: 19.21% (target >= 30% for reliable benign FPR)"
   ],
   "dropped_external_telemetry_requests": 71,
   "duplicate_xml_files_skipped": 0

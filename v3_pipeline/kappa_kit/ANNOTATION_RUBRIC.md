@@ -2,9 +2,12 @@
 
 > **Integrity rule:** Annotator 1 and Annotator 2 must work **independently** in separate files (`annotator_1_sheet.csv` and `annotator_2_sheet.csv`). Do **not** discuss items while labelling, do **not** open `../data_combined/human_audit_key_SECRET.csv`, and do **not** fill labels automatically.
 
-## 1. Workflow (~15–20 Minutes per Annotator)
-1. Annotator 1 opens `annotator_1_sheet.csv` in Excel / LibreOffice Calc / VS Code and fills column `human_label_annotator1` with an integer **`0`–`4`** for all **300 rows** (plus optional short `notes`).
-2. Annotator 2 independently opens `annotator_2_sheet.csv` and fills column `human_label_annotator2` with an integer **`0`–`4`** for all **300 rows**.
+## 1. Workflow (~5 Minutes per Annotator with Offline Reviewer)
+- **Fastest option (recommended):** Double-click **`blind_reviewer.html`** in this folder (100% offline, XSS-safe, auto-saves locally, zero pre-filled labels). Click **Choose CSV File**, select your blank sheet (`annotator_1_sheet.csv` or `annotator_2_sheet.csv`), press **`0`–`4`** to label and auto-advance (press `N` for notes, `←`/`→` to navigate), then click **Download Completed CSV (`Ctrl+S`)** and overwrite your CSV file in this folder.
+- **Spreadsheet alternative:** Open your CSV directly in Excel / LibreOffice Calc / VS Code.
+
+1. Annotator 1 fills column `human_label_annotator1` in `annotator_1_sheet.csv` with an integer **`0`–`4`** for all **300 rows** (plus optional short `notes`).
+2. Annotator 2 independently fills column `human_label_annotator2` in `annotator_2_sheet.csv` with an integer **`0`–`4`** for all **300 rows**.
 3. Save both files as **CSV (UTF-8)** without deleting or sorting `audit_id` rows.
 4. Run one command from `v3_pipeline\kappa_kit\`:
    ```powershell

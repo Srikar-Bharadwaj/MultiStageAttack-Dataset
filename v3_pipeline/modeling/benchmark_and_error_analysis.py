@@ -132,8 +132,8 @@ def main() -> None:
     m_h_check = compute_classification_metrics(y_te, yp_h, p5_h, p_attack_override=p_atk_h)
     print(f"Verify T2_windowed_XGB acc={m_w_check['accuracy']} fpr={m_w_check['benign_fpr']}")
     print(f"Verify T4_hierarchical_lowFPR acc={m_h_check['accuracy']} fpr={m_h_check['benign_fpr']} thr={hier['threshold']:.4f}")
-    assert m_w_check["accuracy"] == 0.9159 and m_w_check["benign_fpr"] == 0.1063
-    assert m_h_check["accuracy"] == 0.9239 and m_h_check["benign_fpr"] == 0.0824
+    assert m_w_check["accuracy"] == 0.9398 and m_w_check["benign_fpr"] == 0.0767
+    assert m_h_check["accuracy"] == 0.9474 and m_h_check["benign_fpr"] == 0.0497
 
     # --- 1. Genuine single-request CPU latency benchmark (5 warm passes x 749 reqs) ---
     # Warm up
@@ -282,9 +282,9 @@ def main() -> None:
     l4 = latency_report["extract_plus_T4_hierarchical_lowFPR"]
     md = f"""# Real 46-Feature Online Latency & False-Positive Error Analysis
 
-> Auto-generated from the exact held-out split (`n = 749`, 25 sessions) with zero fabricated samples.
+> Auto-generated from the exact held-out split (`n = {len(y_te)}`, {len(te_s)} sessions) with zero fabricated samples.
 
-## 1. Single-Threaded Online CPU Latency (5 Passes × 749 Requests = {latency_report['total_timed_calls']:,} Timed Calls)
+## 1. Single-Threaded Online CPU Latency (5 Passes × {len(y_te)} Requests = {latency_report['total_timed_calls']:,} Timed Calls)
 
 | Pipeline Stage | Median (ms/req) | Mean (ms/req) | p95 (ms/req) | p99 (ms/req) | Throughput (req/s) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -315,7 +315,9 @@ def main() -> None:
     for ep, cnt in t2f["top_10_fp_endpoints"]:
         md += f"- `{ep}`: **{cnt}** FPs\n"
 
-    md += "\n## 3. Session-Level `k-of-5` Persistence Alerting Sweep (Severity ≥ WARNING, 20 Attack / 5 Benign-Only Sessions)\n\n"
+    md += "\n## 3. Session-Level `k-of-5` Persistence Alerting Sweep (Severity ≥ WARNING, {atk_n} Attack / {ben_n} Benign-Only Sessions)\n\n".format(
+        atk_n=kom_t2[0]["attack_sessions"], ben_n=kom_t2[0]["benign_sessions"]
+    )
     md += "| Model | Rule | Benign Session FAR | Attack Session TPR |\n| :--- | :---: | :---: | :---: |\n"
     for name, rows in [("T2_windowed_XGB", kom_t2), ("T4_hierarchical_lowFPR", kom_t4)]:
         for r in rows:

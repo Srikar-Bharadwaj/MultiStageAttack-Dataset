@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Blinded 5-Stage HTTP Audit Reviewer (Offline)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0b1220;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --s0: #22c55e;
+    --s1: #3b82f6;
+    --s2: #f59e0b;
+    --s3: #f97316;
+    --s4: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: #0b1220;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .sub { font-size: 12px; color: var(--muted); }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button, .file-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  button:hover, .file-btn:hover { border-color: var(--accent); }
+  button.primary {
+    background: #0284c7;
+    border-color: #0369a1;
+    color: #fff;
+  }
+  button.primary:hover { background: #0369a1; }
+  button.danger { border-color: #7f1d1d; color: #fca5a5; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .file-btn input { display: none; }
+  main { max-width: 1080px; margin: 0 auto; padding: 16px 20px 28px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  .dropzone {
+    text-align: center;
+    padding: 46px 24px;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .dropzone h2 { margin: 0 0 8px; font-size: 19px; }
+  .dropzone p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+  .progress-wrap { margin-bottom: 12px; }
+  .progress-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .bar {
+    height: 8px;
+    background: #0b1220;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .bar > div {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #0284c7, #22c55e);
+    transition: width 0.15s ease;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #0b1220;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .b-method { background: #1e3a8a; color: #dbeafe; }
+  .b-2xx { background: #14532d; color: #bbf7d0; }
+  .b-3xx { background: #334155; color: #e2e8f0; }
+  .b-4xx { background: #78350f; color: #fde68a; }
+  .b-5xx { background: #7f1d1d; color: #fecaca; }
+  .b-info { background: #0f172a; color: #cbd5e1; border: 1px solid var(--border); font-weight: 500; }
+  .b-current { margin-left: auto; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+  .req-line {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 14px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    word-break: break-all;
+    white-space: pre-wrap;
+    color: #f8fafc;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+  .field-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin: 10px 0 4px;
+    font-weight: 600;
+  }
+  pre.box {
+    margin: 0;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    color: #cbd5e1;
+    max-height: 150px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .stage-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+  @media (max-width: 780px) { .stage-bar { grid-template-columns: repeat(2, 1fr); } }
+  .stage-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 6px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: #0b1220;
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.1s ease;
+  }
+  .stage-btn:hover { transform: translateY(-1px); }
+  .stage-btn .k {
+    font-size: 18px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .stage-btn .nm { font-size: 11.5px; font-weight: 700; letter-spacing: 0.4px; margin-top: 2px; }
+  .stage-btn .ht { font-size: 10.5px; color: var(--muted); margin-top: 2px; text-align: center; }
+  .stage-btn[data-s="0"].active, .stage-btn[data-s="0"]:hover { border-color: var(--s0); background: rgba(34,197,94,.16); }
+  .stage-btn[data-s="1"].active, .stage-btn[data-s="1"]:hover { border-color: var(--s1); background: rgba(59,130,246,.16); }
+  .stage-btn[data-s="2"].active, .stage-btn[data-s="2"]:hover { border-color: var(--s2); background: rgba(245,158,11,.16); }
+  .stage-btn[data-s="3"].active, .stage-btn[data-s="3"]:hover { border-color: var(--s3); background: rgba(249,115,22,.16); }
+  .stage-btn[data-s="4"].active, .stage-btn[data-s="4"]:hover { border-color: var(--s4); background: rgba(239,68,68,.16); }
+  .nav-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  input[type="text"].notes {
+    flex: 1 1 260px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  input[type="number"].jump {
+    width: 68px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12.5px;
+  }
+  details summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .rubric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .rubric-item {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .kbd {
+    display: inline-block;
+    padding: 0 5px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #0b1220;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11px;
+    color: #e2e8f0;
+  }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: #0f172a;
+    border: 1px solid var(--accent);
+    color: #e0f2fe;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+  .toast.show { opacity: 1; }
+  .status-msg { font-size: 12px; color: #fca5a5; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Blinded 5-Stage HTTP Audit Reviewer</h1>
+    <div class="sub">100% offline &bull; Zero pre-filled labels &bull; XSS-safe plain-text rendering &bull; Auto-saves locally</div>
+  </div>
+  <div class="toolbar">
+    <label class="file-btn">Load Annotator CSV<input id="fileInput" type="file" accept=".csv,text/csv" /></label>
+    <button id="btnExport" class="primary" disabled>Download Completed CSV (Ctrl+S)</button>
+    <button id="btnCopyCSV" disabled>Copy CSV</button>
+    <button id="btnShowCSV" disabled>Show CSV Text</button>
+    <button id="btnReset" class="danger" disabled>Clear Local Draft</button>
+  </div>
+</header>
+
+<main>
+  <section id="emptyState" class="dropzone">
+    <h2>Load Your Blank Annotator Sheet</h2>
+    <p>Choose <code>annotator_1_sheet.csv</code> (Annotator 1) or <code>annotator_2_sheet.csv</code> (Annotator 2).<br />
+       Every transaction starts blank unless you already saved labels in that CSV.<br />
+       Do <strong>not</strong> open <code>human_audit_key_SECRET.csv</code> or discuss items until both authors finish.</p>
+    <label class="file-btn primary" style="background:#0284c7;border-color:#0369a1;color:#fff;padding:10px 18px;font-size:14px;">
+      Choose CSV File<input id="fileInputHero" type="file" accept=".csv,text/csv" />
+    </label>
+    <div id="loadError" class="status-msg"></div>
+  </section>
+
+  <section id="workspace" class="hidden">
+    <div class="card progress-wrap">
+      <div class="progress-top">
+        <div><strong id="fileLabel"></strong> &bull; Column: <code id="colLabel"></code></div>
+        <div><strong id="progText">0 / 0</strong> labeled (<span id="remText">0</span> remaining)</div>
+      </div>
+      <div class="bar"><div id="progBar"></div></div>
+      <div class="chips" id="stageCounts"></div>
+    </div>
+
+    <div class="card">
+      <div class="meta-row">
+        <span class="badge b-info" id="mAuditId"></span>
+        <span class="badge b-info" id="mApp"></span>
+        <span class="badge b-method" id="mMethod"></span>
+        <span class="badge" id="mStatus"></span>
+        <span class="badge b-info" id="mRespLen"></span>
+        <span class="badge b-info" id="mContentType"></span>
+        <span class="badge b-info" id="mErrCat"></span>
+        <span class="b-current" id="mCurrent">Unlabeled</span>
+      </div>
+
+      <div class="field-label">HTTP Request (Path &amp; Query)</div>
+      <div class="req-line" id="fRequest"></div>
+
+      <div class="grid-2">
+        <div>
+          <div class="field-label">Request Body</div>
+          <pre class="box" id="fBody"></pre>
+        </div>
+        <div>
+          <div class="field-label">Response Preview</div>
+          <pre class="box" id="fResp"></pre>
+        </div>
+      </div>
+
+      <div class="field-label">Previous 2 Requests Context (disambiguation only)</div>
+      <pre class="box" id="fPrev" style="max-height:76px;"></pre>
+
+      <div class="field-label">Assign Your Label — Press <span class="kbd">0</span>–<span class="kbd">4</span> (auto-advances)</div>
+      <div class="stage-bar" id="stageBar">
+        <button class="stage-btn" data-s="0"><span class="k">0</span><span class="nm">NORMAL</span><span class="ht">Routine / static / benign</span></button>
+        <button class="stage-btn" data-s="1"><span class="k">1</span><span class="nm">RECON</span><span class="ht">Endpoint / config discovery</span></button>
+        <button class="stage-btn" data-s="2"><span class="k">2</span><span class="nm">FUZZING</span><span class="ht">Boundary / bare quote / err</span></button>
+        <button class="stage-btn" data-s="3"><span class="k">3</span><span class="nm">INJECTION</span><span class="ht">SQLi/XSS syntax, unconfirmed</span></button>
+        <button class="stage-btn" data-s="4"><span class="k">4</span><span class="nm">EXPLOITATION</span><span class="ht">Confirmed breach in response</span></button>
+      </div>
+
+      <div class="nav-row">
+        <button id="btnPrev">&larr; Prev</button>
+        <button id="btnNext">Next &rarr;</button>
+        <button id="btnNextUnlabeled" title="Shortcut: U">Next Unlabeled (U)</button>
+        <button id="btnClearRow" title="Shortcut: Backspace">Clear Row</button>
+        <span class="sub">Row</span>
+        <input id="jumpInput" class="jump" type="number" min="1" value="1" />
+        <span class="sub" id="jumpMax">/ 0</span>
+        <input id="notesInput" class="notes" type="text" placeholder="Optional notes for this row (press N to focus, Enter to return)..." />
+      </div>
+      <div class="sub" style="margin-top:8px;">
+        Shortcuts: <span class="kbd">0</span>–<span class="kbd">4</span> label &amp; advance &bull;
+        <span class="kbd">&larr;</span>/<span class="kbd">&rarr;</span> navigate &bull;
+        <span class="kbd">U</span> next unlabeled &bull;
+        <span class="kbd">N</span> notes &bull;
+        <span class="kbd">Backspace</span> clear label &bull;
+        <span class="kbd">Ctrl+S</span> download CSV
+      </div>
+    </div>
+
+    <div class="card hidden" id="rawCsvCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="font-size:13px;">Raw Completed CSV (fallback — click inside, Ctrl+A, Ctrl+C)</strong>
+        <div style="display:flex;gap:8px;">
+          <button id="btnSelectRaw">Select All</button>
+          <button id="btnCloseRaw">Hide</button>
+        </div>
+      </div>
+      <textarea id="rawCsvArea" readonly style="width:100%;height:200px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:8px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;"></textarea>
+    </div>
+
+    <div class="card">
+      <details open>
+        <summary>Quick 5-Stage Rubric &amp; Edge Cases</summary>
+        <div class="rubric-grid">
+          <div class="rubric-item"><strong>0 NORMAL:</strong> Routine browsing, static assets (.js/.css/.json), normal searches (even apostrophes like O'Brien), wrong-password 401s, benign SPA reads.</div>
+          <div class="rubric-item"><strong>1 RECON:</strong> Hidden paths, /robots.txt, /ftp, /api/Challenges, /phpinfo.php, sequential ID probing, or deliberate config discovery without fuzz/SQL/XSS payloads.</div>
+          <div class="rubric-item"><strong>2 FUZZING:</strong> Boundary inputs (-1, 0, 999999, null, NaN), wrong types, lone unclosed quotes (', &quot;, &lt;), traversal probes without structured SQLi/XSS syntax.</div>
+          <div class="rubric-item"><strong>3 INJECTION:</strong> Multi-token SQLi/XSS syntax (' OR 1=1--, UNION SELECT, SLEEP, &lt;script&gt;, onerror=) where the response does <em>not</em> confirm unauthorized access/reflection.</div>
+          <div class="rubric-item"><strong>4 EXPLOITATION:</strong> Only when the response proves unauthorized outcome (auth bypass JWT, dumped user/schema rows, private IDOR data, or unescaped executable XSS in HTML).</div>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast"></div>
+
+<script>
+"use strict";
+
+// RFC-4180 CSV parser (handles quoted fields, escaped quotes "", CRLF/LF, and UTF-8 BOM)
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const rows = [];
+  let row = [], field = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else { inQuotes = false; }
+      } else {
+        field += ch;
+      }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ',') { row.push(field); field = ""; }
+      else if (ch === '\r') {
+        if (text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = "";
+      } else if (ch === '\n') {
+        row.push(field); rows.push(row); row = []; field = "";
+      } else {
+        field += ch;
+      }
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  if (rows.length === 0) return { headers: [], records: [] };
+  const headers = rows[0];
+  const records = [];
+  for (let r = 1; r < rows.length; r++) {
+    if (rows[r].length === 1 && rows[r][0] === "") continue;
+    const rec = {};
+    for (let c = 0; c < headers.length; c++) {
+      rec[headers[c]] = rows[r][c] !== undefined ? rows[r][c] : "";
+    }
+    records.push(rec);
+  }
+  return { headers, records };
+}
+
+function csvEscape(v) {
+  const s = v === null || v === undefined ? "" : String(v);
+  if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+function serializeCSV(headers, records) {
+  const lines = [headers.map(csvEscape).join(",")];
+  for (const rec of records) {
+    lines.push(headers.map(h => csvEscape(rec[h] ?? "")).join(","));
+  }
+  return lines.join("\r\n") + "\r\n";
+}
+
+const STAGE_NAMES = ["NORMAL", "RECON", "FUZZING", "INJECTION", "EXPLOITATION"];
+const STAGE_COLORS = ["#22c55e", "#3b82f6", "#f59e0b", "#f97316", "#ef4444"];
+
+const state = {
+  fileName: "",
+  headers: [],
+  records: [],
+  labelCol: "",
+  idx: 0,
+  storageKey: "",
+};
+
+const $ = id => document.getElementById(id);
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(() => t.classList.remove("show"), 1900);
+}
+
+function saveDraft() {
+  if (!state.storageKey) return;
+  try {
+    const draft = {};
+    for (const r of state.records) {
+      const lbl = r[state.labelCol];
+      const note = r["notes"] || "";
+      if (lbl !== "" || note !== "") {
+        draft[r["audit_id"]] = [lbl, note];
+      }
+    }
+    localStorage.setItem(state.storageKey, JSON.stringify({ idx: state.idx, draft }));
+  } catch (_) {}
+}
+
+function loadDraft() {
+  if (!state.storageKey) return 0;
+  try {
+    const raw = localStorage.getItem(state.storageKey);
+    if (!raw) return 0;
+    const obj = JSON.parse(raw);
+    const draft = obj.draft || {};
+    let restored = 0;
+    for (const r of state.records) {
+      const entry = draft[r["audit_id"]];
+      if (entry && Array.isArray(entry)) {
+        if (r[state.labelCol] === "" && entry[0] !== "") {
+          r[state.labelCol] = String(entry[0]);
+          restored++;
+        }
+        if ((r["notes"] || "") === "" && entry[1] !== "") {
+          r["notes"] = String(entry[1]);
+        }
+      }
+    }
+    if (typeof obj.idx === "number" && obj.idx >= 0 && obj.idx < state.records.length) {
+      state.idx = obj.idx;
+    }
+    return restored;
+  } catch (_) {
+    return 0;
+  }
+}
+
+function prettyMaybeJSON(s) {
+  if (!s) return "(empty)";
+  const trimmed = s.trim();
+  if ((trimmed.startsWith("{") && trimmed.endsWith("}")) || (trimmed.startsWith("[") && trimmed.endsWith("]"))) {
+    try { return JSON.stringify(JSON.parse(trimmed), null, 2); } catch (_) {}
+  }
+  return s;
+}
+
+function updateProgress() {
+  const counts = [0, 0, 0, 0, 0];
+  let labeled = 0;
+  for (const r of state.records) {
+    const v = String(r[state.labelCol] ?? "").trim();
+    if (/^[0-4]$/.test(v)) {
+      counts[Number(v)]++;
+      labeled++;
+    }
+  }
+  const total = state.records.length;
+  $("progText").textContent = `${labeled} / ${total}`;
+  $("remText").textContent = String(total - labeled);
+  $("progBar").style.width = total ? `${(100 * labeled / total).toFixed(1)}%` : "0%";
+
+  const box = $("stageCounts");
+  box.textContent = "";
+  for (let s = 0; s < 5; s++) {
+    const span = document.createElement("span");
+    span.className = "chip";
+    span.style.borderColor = counts[s] > 0 ? STAGE_COLORS[s] : "var(--border)";
+    span.textContent = `${s} ${STAGE_NAMES[s]}: ${counts[s]}`;
+    box.appendChild(span);
+  }
+}
+
+function renderRow() {
+  if (!state.records.length) return;
+  const r = state.records[state.idx];
+  $("mAuditId").textContent = r.audit_id || `Row ${state.idx + 1}`;
+  $("mApp").textContent = r.app || "app";
+  $("mMethod").textContent = (r.method || "GET").toUpperCase();
+
+  const st = Number(r.status || 0);
+  const stEl = $("mStatus");
+  stEl.textContent = `HTTP ${r.status || "?"}`;
+  stEl.className = "badge " + (st >= 500 ? "b-5xx" : st >= 400 ? "b-4xx" : st >= 300 ? "b-3xx" : "b-2xx");
+
+  $("mRespLen").textContent = `${r.response_length || 0} B`;
+  $("mContentType").textContent = r.content_type || "no content-type";
+  $("mErrCat").textContent = `err: ${r.error_category || "none"}`;
+
+  const reqStr = (r.path || "/") + (r.query ? `?${r.query}` : "");
+  $("fRequest").textContent = reqStr;
+  $("fBody").textContent = prettyMaybeJSON(r.body);
+  $("fResp").textContent = prettyMaybeJSON(r.resp_preview);
+  $("fPrev").textContent = (r.prev_2_requests_summary || "(none)").replace(/\s*\|\|\s*/g, "\n");
+
+  const cur = String(r[state.labelCol] ?? "").trim();
+  const curEl = $("mCurrent");
+  if (/^[0-4]$/.test(cur)) {
+    const si = Number(cur);
+    curEl.textContent = `Labeled: ${si} ${STAGE_NAMES[si]}`;
+    curEl.style.background = STAGE_COLORS[si];
+    curEl.style.color = "#0b1220";
+  } else {
+    curEl.textContent = "Unlabeled";
+    curEl.style.background = "#334155";
+    curEl.style.color = "#e2e8f0";
+  }
+
+  document.querySelectorAll(".stage-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.s === cur);
+  });
+
+  $("notesInput").value = r["notes"] || "";
+  $("jumpInput").value = String(state.idx + 1);
+  $("jumpInput").max = String(state.records.length);
+  $("jumpMax").textContent = `/ ${state.records.length}`;
+  $("btnPrev").disabled = state.idx === 0;
+  $("btnNext").disabled = state.idx >= state.records.length - 1;
+  updateProgress();
+}
+
+function goNextUnlabeled(fromIdx) {
+  const n = state.records.length;
+  for (let off = 1; off <= n; off++) {
+    const j = (fromIdx + off) % n;
+    const v = String(state.records[j][state.labelCol] ?? "").trim();
+    if (!/^[0-4]$/.test(v)) {
+      state.idx = j;
+      renderRow();
+      saveDraft();
+      return;
+    }
+  }
+  showToast("All rows labeled! Click Download Completed CSV.");
+}
+
+function setLabel(stageNum) {
+  if (!state.records.length) return;
+  const s = String(stageNum);
+  state.records[state.idx][state.labelCol] = s;
+  saveDraft();
+  updateProgress();
+  showToast(`${state.records[state.idx].audit_id} → ${stageNum} ${STAGE_NAMES[stageNum]}`);
+  if (state.idx < state.records.length - 1) {
+    state.idx++;
+    renderRow();
+  } else {
+    renderRow();
+    goNextUnlabeled(state.idx);
+  }
+}
+
+async function exportCSV() {
+  if (!state.records.length) return;
+  const csvOut = serializeCSV(state.headers, state.records);
+  const fname = state.fileName || `${state.labelCol}_completed.csv`;
+
+  // 1) Try native Save As picker (shows exact destination folder!)
+  if (typeof window.showSaveFilePicker === "function") {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: fname,
+        types: [{ description: "CSV file", accept: { "text/csv": [".csv"] } }],
+      });
+      const writable = await handle.createWritable();
+      await writable.write("\uFEFF" + csvOut);
+      await writable.close();
+      showToast(`Saved ${handle.name}!`);
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      // Fall through to classic blob download
+    }
+  }
+
+  // 2) Classic blob download with delayed revoke (avoids premature cancel)
+  const blob = new Blob(["\uFEFF" + csvOut], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  a.href = url;
+  a.download = fname;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    try { document.body.removeChild(a); } catch (_) {}
+    URL.revokeObjectURL(url);
+  }, 10000);
+  showToast(`Triggered download: ${fname} (if blocked, click "Copy CSV" or "Show CSV Text")`);
+}
+
+async function copyCSVToClipboard() {
+  if (!state.records.length) return;
+  const csvOut = serializeCSV(state.headers, state.records);
+  try {
+    await navigator.clipboard.writeText(csvOut);
+    showToast("Copied full CSV to clipboard! Paste into Notepad or save.");
+  } catch (_) {
+    showRawCSV();
+    showToast("Clipboard blocked — press Ctrl+A then Ctrl+C in the CSV box.");
+  }
+}
+
+function showRawCSV() {
+  if (!state.records.length) return;
+  const csvOut = serializeCSV(state.headers, state.records);
+  $("rawCsvArea").value = csvOut;
+  $("rawCsvCard").classList.remove("hidden");
+  $("rawCsvArea").focus();
+  $("rawCsvArea").select();
+}
+
+function handleFile(file) {
+  if (!file) return;
+  $("loadError").textContent = "";
+  const reader = new FileReader();
+  reader.onload = () => {
+    const parsed = parseCSV(String(reader.result || ""));
+    const col = parsed.headers.includes("human_label_annotator1")
+      ? "human_label_annotator1"
+      : parsed.headers.includes("human_label_annotator2")
+        ? "human_label_annotator2"
+        : "";
+    if (!col || !parsed.headers.includes("audit_id") || !parsed.records.length) {
+      $("loadError").textContent = "Invalid CSV: expected audit_id and human_label_annotator1 or human_label_annotator2.";
+      return;
+    }
+    state.fileName = file.name;
+    state.headers = parsed.headers;
+    state.records = parsed.records;
+    state.labelCol = col;
+    state.idx = 0;
+    state.storageKey = `msad_blind_reviewer::${file.name}::${col}`;
+
+    const restored = loadDraft();
+    $("fileLabel").textContent = file.name;
+    $("colLabel").textContent = col;
+    $("emptyState").classList.add("hidden");
+    $("workspace").classList.remove("hidden");
+    $("btnExport").disabled = false;
+    $("btnCopyCSV").disabled = false;
+    $("btnShowCSV").disabled = false;
+    $("btnReset").disabled = false;
+    renderRow();
+    if (restored > 0) showToast(`Restored ${restored} locally saved label(s)`);
+    else showToast(`Loaded ${parsed.records.length} blank/existing rows`);
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+$("fileInput").addEventListener("change", e => handleFile(e.target.files[0]));
+$("fileInputHero").addEventListener("change", e => handleFile(e.target.files[0]));
+$("btnExport").addEventListener("click", exportCSV);
+$("btnCopyCSV").addEventListener("click", copyCSVToClipboard);
+$("btnShowCSV").addEventListener("click", showRawCSV);
+$("btnSelectRaw").addEventListener("click", () => { $("rawCsvArea").focus(); $("rawCsvArea").select(); });
+$("btnCloseRaw").addEventListener("click", () => $("rawCsvCard").classList.add("hidden"));
+$("btnReset").addEventListener("click", () => {
+  if (!confirm("Clear locally saved draft in this browser? (Does not touch your downloaded CSV file.)")) return;
+  try { localStorage.removeItem(state.storageKey); } catch (_) {}
+  for (const r of state.records) { r[state.labelCol] = ""; r["notes"] = ""; }
+  state.idx = 0;
+  renderRow();
+  showToast("Local draft cleared");
+});
+$("btnPrev").addEventListener("click", () => { if (state.idx > 0) { state.idx--; renderRow(); saveDraft(); } });
+$("btnNext").addEventListener("click", () => { if (state.idx < state.records.length - 1) { state.idx++; renderRow(); saveDraft(); } });
+$("btnNextUnlabeled").addEventListener("click", () => goNextUnlabeled(state.idx));
+$("btnClearRow").addEventListener("click", () => {
+  if (!state.records.length) return;
+  state.records[state.idx][state.labelCol] = "";
+  saveDraft();
+  renderRow();
+});
+$("jumpInput").addEventListener("change", e => {
+  const n = Math.max(1, Math.min(state.records.length, Number(e.target.value) || 1));
+  state.idx = n - 1;
+  renderRow();
+  saveDraft();
+});
+$("notesInput").addEventListener("input", e => {
+  if (!state.records.length) return;
+  state.records[state.idx]["notes"] = e.target.value;
+  saveDraft();
+});
+$("notesInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === "Escape") { e.target.blur(); }
+});
+document.querySelectorAll(".stage-btn").forEach(btn => {
+  btn.addEventListener("click", () => setLabel(Number(btn.dataset.s)));
+});
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    exportCSV();
+    return;
+  }
+  if (!state.records.length) return;
+  const tag = (document.activeElement && document.activeElement.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (/^[0-4]$/.test(e.key)) { setLabel(Number(e.key)); }
+  else if (e.key === "ArrowLeft") { if (state.idx > 0) { state.idx--; renderRow(); saveDraft(); } }
+  else if (e.key === "ArrowRight") { if (state.idx < state.records.length - 1) { state.idx++; renderRow(); saveDraft(); } }
+  else if (e.key.toLowerCase() === "u") { goNextUnlabeled(state.idx); }
+  else if (e.key.toLowerCase() === "n") { e.preventDefault(); $("notesInput").focus(); }
+  else if (e.key === "Backspace") {
+    e.preventDefault();
+    state.records[state.idx][state.labelCol] = "";
+    saveDraft();
+    renderRow();
+  }
+});
+</script>
+</body>
+</html>

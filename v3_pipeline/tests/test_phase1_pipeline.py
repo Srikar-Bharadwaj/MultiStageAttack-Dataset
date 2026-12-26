@@ -178,3 +178,38 @@ def test_cohen_kappa_partial_agreement():
     kw = cohen_kappa(y1, y2, weighted=True)
     assert 0.85 < ku < 0.90
     assert kw > ku
+
+
+def test_rubric_regression_no_x_user_email_or_json_false_labels():
+    """Regression test for real defects caught by the blinded n=300 human audit."""
+    from collector.recording_proxy import classify_proxied_request
+
+    # 1) Session-echoed X-User-Email with SQLi payload on routine GET must NOT be INJECTION!
+    st, _, _, _, _ = classify_proxied_request(
+        "GET", "/rest/basket/7", "", "",
+        {"X-User-Email": "admin@juice-sh.op'--"},
+        401, "", {}, "application/json", tool_tag="burp_sqlrequests",
+    )
+    assert st == 0, f"Expected NORMAL (0), got {st}"
+
+    # 2) Valid JSON commerce POST must NOT be FUZZING!
+    st2, _, _, _, _ = classify_proxied_request(
+        "POST", "/api/BasketItems/", "", '{"ProductId":41,"BasketId":"7","quantity":1}',
+        {}, 200, '{"status":"success"}', {}, "application/json", tool_tag="burp_sqlrequests",
+    )
+    assert st2 == 0, f"Expected NORMAL (0), got {st2}"
+
+    # 3) URL-encoded JS Date cache-buster (?d=Thu%20Sep%2003%202026) must NOT trigger digit regex!
+    st3, _, _, _, _ = classify_proxied_request(
+        "GET", "/api/Products/6", "d=Thu%20Sep%2003%202026", "",
+        {}, 304, "", {}, "", tool_tag="burp_sqlrequests",
+    )
+    assert st3 == 0, f"Expected NORMAL (0), got {st3}"
+
+    # 4) Genuine command/escape fuzz tokens MUST still be FUZZING!
+    for q in ("filename=%24(whoami).jpg", "q=%5C", "q=null"):
+        stf, _, _, _, _ = classify_proxied_request(
+            "GET", "/rest/products/search", q, "",
+            {}, 200, "[]", {}, "application/json", tool_tag="burp_sqlrequests",
+        )
+        assert stf == 2, f"Expected FUZZING (2) for {q}, got {stf}"

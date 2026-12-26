@@ -164,13 +164,18 @@ def double_unquote(text: str) -> str:
 
 
 def inspect_payload_signals(path: str, query: str, body: str, headers: Dict[str, str]) -> Dict[str, Any]:
-    """Detect structured SQLi/XSS syntax across URL (double-decoded), body, and non-standard headers."""
+    """Detect structured SQLi/XSS syntax across URL (double-decoded), body, and non-echo headers.
+
+    NOTE: `X-User-Email` is intentionally excluded because OWASP Juice Shop echoes
+    authenticated session emails verbatim on every subsequent benign GET/POST after
+    login; scanning it falsely stamped 335 benign requests (56.7% of pre-fix INJECTION
+    labels) as active SQLi payloads. `Referer` is kept strictly for non-origin probes.
+    """
     decoded_url = double_unquote(f"{path}?{query}")
     decoded_body = double_unquote(body or "")
-    # Also inspect X-User-Email or Referer/User-Agent when injected
     header_probe = " ".join(
         str(v) for k, v in (headers or {}).items()
-        if k.lower() in ("x-user-email", "referer")
+        if k.lower() == "referer"
     )
     blob = f"{decoded_url}\n{decoded_body}\n{header_probe}"
     sqli_hits = sum(1 for p in SQLI_PAYLOAD_RE if p.search(blob))

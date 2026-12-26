@@ -52,7 +52,7 @@ def main() -> None:
     p_w = predict_xgb_proba(m_w, Xte)
     yp_w = np.argmax(p_w, axis=1)
     mw_check = compute_classification_metrics(yte, yp_w, p_w)
-    assert mw_check["accuracy"] == 0.9159 and mw_check["benign_fpr"] == 0.1063
+    assert mw_check["accuracy"] == 0.9398 and mw_check["benign_fpr"] == 0.0767
 
     # XGBoost gain importance (normalized to %)
     booster = m_w.get_booster()
@@ -144,7 +144,7 @@ def main() -> None:
         }
         if tgt == 0.05:
             print(f"Verify CV 5% FPR: acc={row['cv_acc_mean']} fpr={row['cv_fpr_mean']}")
-            assert row["cv_acc_mean"] == 0.8483 and row["cv_fpr_mean"] == 0.0566
+            assert row["cv_acc_mean"] == 0.9232 and row["cv_fpr_mean"] == 0.066
         cv_op_summary.append(row)
 
     report = {
@@ -194,7 +194,7 @@ def main() -> None:
         "",
         "## 2. `T4_hierarchical_lowFPR` Calibration Curve (Validation Target FPR → Unseen Performance)",
         "",
-        "### Held-Out Split (`n = 749`)",
+        f"### Held-Out Split (`n = {len(yte)}`)",
         "| Target Val FPR | Threshold τ | Accuracy | Macro-F1 | MCC | Benign FPR | Binary Attack TPR |",
         "| :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]

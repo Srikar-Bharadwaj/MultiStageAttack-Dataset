@@ -1,4 +1,4 @@
-# Multi-Stage Web Injection Attack Dataset & Causal Detection Pipeline
+# CONTEXT-AWARE DETECTION OF MULTI-STAGE WEB INJECTION ATTACKS USING SEQUENTIAL HTTP ANALYSIS
 
 This **public repository** contains the **blind-audit-cleaned** primary dataset, forensic audit reports, deterministic splits, verified experimental outputs, 300-DPI figures, offline blinded reviewer tool, and reproducible Python pipeline accompanying the manuscript:
 

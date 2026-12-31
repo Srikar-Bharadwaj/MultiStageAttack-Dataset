@@ -18,7 +18,7 @@ This **public repository** contains the **blind-audit-cleaned** primary dataset,
    - **After objective repair** (regression-locked in `tests/test_phase1_pipeline.py`), re-scoring the **exact same 300 untouched human labels** lifted ordinal **QWK from `0.4211 → 0.7046`** (`[0.6144, 0.7703]`; unweighted `κ = 0.2498`, `[0.1590, 0.3322]`; `49.33%` exact) and cut **`INJECTION → NORMAL` errors from `30 → 0`** (`31/32` exact) and **`FUZZING → NORMAL` from `26 → 4`**.
 4. **Artifact-free causal features:** All primary models exclude `has_auth_header`, `has_cookie`, `has_x_user_email` (Cramér's V = `0.3800`!), and `log_request_index`. Full-pipeline ablations show ≤ `+0.61 pp` shift when re-added.
 5. **Anti-circularity & external validation:** Dropping 10 rubric-overlapping features preserves **`92.93%` acc / `0.9493` Macro-F1 / `91.89%` Recall @ 5% FPR**. Request-only Tier-1 is validated on deduplicated **CSIC 2010** (`34,415` unique requests; `n_test = 10,325`).
-6. **Legacy MongoDB export quarantined:** Stored separately in [`legacy_mongodb_archive/`](legacy_mongodb_archive/) (`59` unique GETs = `200.9×` reuse; `95.41%` acc vs. `0.3672` Macro-F1).
+6. **Template-repeated reference corpus audited separately:** Excluded from primary training (`59` unique GETs = `200.9×` reuse; `95.41%` acc vs. `0.3672` Macro-F1); summary audit metrics are recorded in [`data_combined/mongodb_legacy_audit.json`](data_combined/mongodb_legacy_audit.json).
 
 ---
 
